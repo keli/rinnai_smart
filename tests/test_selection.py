@@ -124,10 +124,11 @@ async def test_login_devices_entities_flow(flow):
         {filters.DEVICE_MODE: "include", filters.DEVICE_IDS: ["heater-a"]}
     )
     assert result["step_id"] == "entities"
-    # The picker contains seven functions for A, and no functions for B.
+    # The picker contains eight functions for A (the fork adds a power
+    # switch), and no functions for B.
     schema = result["data_schema"].schema
     picker = next(value for key, value in schema.items() if key.schema == filters.ENTITY_IDS)
-    assert len(picker.config["options"]) == 7
+    assert len(picker.config["options"]) == 8
     assert all(item["value"].startswith("heater-a_") for item in picker.config["options"])
     result = await flow.async_step_entities(
         {filters.ENTITY_MODE: "include", filters.ENTITY_IDS: ["heater-a_burning_state"]}
@@ -384,7 +385,7 @@ async def test_ha_flow_manager_reload_and_restore(hass):
         await hass.async_block_till_done()
         registry = er.async_get(hass)
         entities = er.async_entries_for_config_entry(registry, entry.entry_id)
-        assert len(entities) == 7
+        assert len(entities) == 8
         assert all(e.unique_id.startswith("heater-a_") for e in entities)
         heater = next(e for e in entities if e.domain == "water_heater")
         assert hass.states.get(heater.entity_id).attributes["temperature"] == 45

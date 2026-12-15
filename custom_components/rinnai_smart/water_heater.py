@@ -28,7 +28,7 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
 class RinnaiWaterHeater(RinnaiEntity, WaterHeaterEntity):
     """Water Heater entity for a Rinnai Device"""
 
-    _attr_operation_list = list(dict.fromkeys(OPERATION_MAP.values()))
+    _attr_operation_list = list(dict.fromkeys([*OPERATION_MAP.values(), "开机", "关机"]))
     _attr_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_precision = PRECISION_WHOLE
     _attr_min_temp = MIN_TEMP
@@ -61,7 +61,11 @@ class RinnaiWaterHeater(RinnaiEntity, WaterHeaterEntity):
     @property
     def extra_state_attributes(self) -> dict:
         """Return the optional device state attributes."""
-        return {"target_temp_step": 1}
+        raw = self._device.raw_device_information
+        return {
+            "target_temp_step": 1,
+            "rinnai_raw": {key: raw.get(key) for key in sorted(raw)},
+        }
 
     async def async_set_temperature(self, **kwargs):
         target_temp = kwargs.get(ATTR_TEMPERATURE)
